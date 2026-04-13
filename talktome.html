@@ -1,0 +1,2518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Talk To Me | Voices from Every Corner of Kenya</title>
+<style>
+/* =============================================
+   CSS VARIABLES & RESET
+   ============================================= */
+:root {
+  --black: #000000;
+  --red: #BB0000;
+  --red-bright: #E00000;
+  --red-dark: #880000;
+  --green: #006600;
+  --green-bright: #008800;
+  --green-dark: #004400;
+  --white: #FFFFFF;
+  --off-white: #F5F0E8;
+  --cream: #EDE8DC;
+  --card-bg: rgba(10, 10, 10, 0.92);
+  --card-border: rgba(187, 0, 0, 0.25);
+  --glass: rgba(255,255,255,0.04);
+  --glass-border: rgba(255,255,255,0.08);
+  --text-primary: #F5F0E8;
+  --text-secondary: rgba(245, 240, 232, 0.65);
+  --text-muted: rgba(245, 240, 232, 0.35);
+  --glow-red: 0 0 20px rgba(187,0,0,0.5), 0 0 40px rgba(187,0,0,0.2);
+  --glow-green: 0 0 20px rgba(0,102,0,0.5), 0 0 40px rgba(0,102,0,0.2);
+  --shadow-card: 0 8px 32px rgba(0,0,0,0.6), 0 2px 8px rgba(0,0,0,0.4);
+  --radius: 12px;
+  --radius-sm: 6px;
+  --transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  font-family: 'Georgia', 'Times New Roman', serif;
+  background: #050505;
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* =============================================
+   CUSTOM CURSOR
+   ============================================= */
+#cursor-glow {
+  position: fixed;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(187,0,0,0.6) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.08s ease, width 0.2s ease, height 0.2s ease;
+  mix-blend-mode: screen;
+}
+#cursor-dot {
+  position: fixed;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--red-bright);
+  pointer-events: none;
+  z-index: 10000;
+  transform: translate(-50%, -50%);
+  transition: transform 0.04s ease;
+  box-shadow: 0 0 8px var(--red-bright);
+}
+body:hover #cursor-glow { opacity: 1; }
+
+/* =============================================
+   SCROLL PROGRESS BAR
+   ============================================= */
+#scroll-progress {
+  position: fixed;
+  top: 0; left: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--green), var(--red-bright), var(--green));
+  z-index: 1000;
+  transition: width 0.1s linear;
+  box-shadow: 0 0 8px rgba(187,0,0,0.6);
+}
+
+/* =============================================
+   SCROLLBAR
+   ============================================= */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #0a0a0a; }
+::-webkit-scrollbar-thumb { background: var(--red-dark); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--red); }
+
+/* =============================================
+   NAVIGATION
+   ============================================= */
+nav {
+  position: fixed;
+  top: 3px; left: 0; right: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 32px;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(187,0,0,0.2);
+}
+.nav-logo {
+  font-size: 1.4rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  font-family: 'Georgia', serif;
+  background: linear-gradient(135deg, var(--red-bright), var(--white), var(--green-bright));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: none;
+}
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+}
+.nav-links a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  transition: var(--transition);
+  font-family: 'Verdana', sans-serif;
+}
+.nav-links a:hover { color: var(--white); background: rgba(187,0,0,0.15); }
+.nav-info-btn {
+  background: none;
+  border: 1px solid rgba(187,0,0,0.4);
+  color: var(--text-secondary);
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: var(--transition);
+  display: flex; align-items: center; justify-content: center;
+}
+.nav-info-btn:hover { border-color: var(--red); color: var(--white); box-shadow: var(--glow-red); }
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+}
+.hamburger span {
+  display: block;
+  width: 24px; height: 2px;
+  background: var(--text-primary);
+  border-radius: 2px;
+  transition: var(--transition);
+}
+
+/* =============================================
+   BREAKING NEWS BANNER
+   ============================================= */
+#breaking-banner {
+  position: sticky;
+  top: 56px;
+  z-index: 800;
+  background: linear-gradient(90deg, var(--red-dark) 0%, #1a0000 30%, #0a0a0a 60%, var(--green-dark) 100%);
+  border-bottom: 1px solid rgba(187,0,0,0.3);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  height: 42px;
+}
+.breaking-label {
+  background: var(--red);
+  color: var(--white);
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 4px 16px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+}
+.breaking-pulse {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--white);
+  animation: pulse-glow 1.2s infinite;
+  flex-shrink: 0;
+}
+@keyframes pulse-glow {
+  0%, 100% { opacity: 1; box-shadow: 0 0 6px rgba(255,255,255,0.8); }
+  50% { opacity: 0.3; box-shadow: none; }
+}
+.breaking-ticker {
+  flex: 1;
+  overflow: hidden;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+}
+.breaking-text {
+  white-space: nowrap;
+  font-size: 0.82rem;
+  color: var(--off-white);
+  animation: ticker 18s linear infinite;
+  letter-spacing: 0.03em;
+}
+@keyframes ticker {
+  0% { transform: translateX(100vw); }
+  100% { transform: translateX(-100%); }
+}
+
+/* =============================================
+   HERO
+   ============================================= */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  padding: 120px 32px 80px;
+}
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 40%, rgba(187,0,0,0.18) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 80% 60%, rgba(0,102,0,0.15) 0%, transparent 60%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, rgba(20,0,0,0.9) 0%, #020202 100%);
+}
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(187,0,0,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(187,0,0,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+}
+.hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  animation: float 8s ease-in-out infinite;
+}
+.hero-orb-1 {
+  width: 400px; height: 400px;
+  background: rgba(187,0,0,0.12);
+  top: 10%; left: -5%;
+  animation-delay: 0s;
+}
+.hero-orb-2 {
+  width: 300px; height: 300px;
+  background: rgba(0,102,0,0.1);
+  bottom: 10%; right: -5%;
+  animation-delay: 4s;
+}
+@keyframes float {
+  0%, 100% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(20px, -30px) scale(1.05); }
+  66% { transform: translate(-15px, 20px) scale(0.97); }
+}
+.hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 780px;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(187,0,0,0.1);
+  border: 1px solid rgba(187,0,0,0.3);
+  border-radius: 50px;
+  padding: 6px 18px;
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(187,0,0,0.9);
+  margin-bottom: 28px;
+  animation: fadeSlideUp 0.8s ease both;
+}
+.hero-badge-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--red);
+  animation: pulse-glow 1.5s infinite;
+}
+.hero-title {
+  font-size: clamp(3.5rem, 9vw, 7.5rem);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  margin-bottom: 12px;
+  animation: fadeSlideUp 0.8s 0.1s ease both;
+}
+.hero-title-main {
+  display: block;
+  background: linear-gradient(135deg, var(--white) 0%, rgba(245,240,232,0.7) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-title-accent {
+  display: block;
+  background: linear-gradient(135deg, var(--red-bright) 0%, #FF4444 50%, var(--red) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: none;
+}
+.hero-tagline {
+  font-size: clamp(1rem, 2.5vw, 1.35rem);
+  color: var(--text-secondary);
+  font-style: italic;
+  margin-bottom: 44px;
+  line-height: 1.5;
+  animation: fadeSlideUp 0.8s 0.2s ease both;
+}
+.hero-tagline em {
+  color: var(--green-bright);
+  font-style: normal;
+  font-weight: 600;
+}
+.hero-cta-group {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  animation: fadeSlideUp 0.8s 0.3s ease both;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%);
+  color: var(--white);
+  border: none;
+  padding: 16px 36px;
+  border-radius: 50px;
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: var(--transition);
+  box-shadow: 0 4px 24px rgba(187,0,0,0.4), 0 0 0 0 rgba(187,0,0,0);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(187,0,0,0.6), 0 0 60px rgba(187,0,0,0.2);
+}
+.btn-secondary {
+  background: rgba(255,255,255,0.05);
+  color: var(--text-primary);
+  border: 1px solid rgba(255,255,255,0.15);
+  padding: 15px 32px;
+  border-radius: 50px;
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: var(--transition);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-secondary:hover {
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(255,255,255,0.3);
+  transform: translateY(-2px);
+}
+.hero-shortcut {
+  margin-top: 20px;
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+  animation: fadeSlideUp 0.8s 0.4s ease both;
+}
+.kbd {
+  display: inline-block;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+.hero-stats {
+  display: flex;
+  gap: 40px;
+  justify-content: center;
+  margin-top: 60px;
+  padding-top: 40px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  animation: fadeSlideUp 0.8s 0.5s ease both;
+}
+.hero-stat { text-align: center; }
+.hero-stat-num {
+  display: block;
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--white);
+  letter-spacing: -0.03em;
+}
+.hero-stat-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-family: 'Verdana', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* =============================================
+   SECTION CONTAINERS
+   ============================================= */
+section { padding: 60px 32px; max-width: 1200px; margin: 0 auto; }
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.section-title {
+  font-size: 1.6rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--white);
+}
+.section-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(187,0,0,0.4), transparent);
+}
+.section-count {
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* =============================================
+   TRENDING TOPICS
+   ============================================= */
+#trending-section {
+  padding: 24px 32px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.trending-label {
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.trending-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(187,0,0,0.2);
+}
+#trending-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.trend-chip {
+  background: rgba(187,0,0,0.08);
+  border: 1px solid rgba(187,0,0,0.25);
+  color: var(--text-secondary);
+  padding: 7px 18px;
+  border-radius: 50px;
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: var(--transition);
+  letter-spacing: 0.04em;
+  display: flex; align-items: center; gap: 6px;
+}
+.trend-chip:hover, .trend-chip.active {
+  background: rgba(187,0,0,0.2);
+  border-color: var(--red);
+  color: var(--white);
+  box-shadow: 0 0 12px rgba(187,0,0,0.3);
+}
+.trend-chip .chip-num {
+  background: rgba(187,0,0,0.3);
+  border-radius: 50%;
+  width: 18px; height: 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+
+/* =============================================
+   LOCATION FILTER
+   ============================================= */
+#filter-section {
+  padding: 0 32px 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+#region-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.region-label {
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-right: 4px;
+}
+.filter-btn {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: var(--text-secondary);
+  padding: 8px 18px;
+  border-radius: var(--radius-sm);
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: var(--transition);
+  letter-spacing: 0.04em;
+  min-height: 44px;
+}
+.filter-btn:hover { border-color: rgba(0,102,0,0.4); color: var(--white); background: rgba(0,102,0,0.08); }
+.filter-btn.active {
+  background: rgba(0,102,0,0.15);
+  border-color: var(--green);
+  color: var(--white);
+  box-shadow: 0 0 12px rgba(0,102,0,0.25);
+}
+
+/* =============================================
+   NEWS FEED GRID
+   ============================================= */
+#feed-section { padding-top: 16px; }
+
+#news-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+/* =============================================
+   SKELETON LOADING
+   ============================================= */
+.skeleton-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 0;
+  overflow: hidden;
+}
+.skeleton-img {
+  width: 100%;
+  height: 180px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+.skeleton-body { padding: 20px; }
+.skeleton-line {
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  margin-bottom: 10px;
+}
+.skeleton-line.short { width: 40%; }
+.skeleton-line.medium { width: 70%; }
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* =============================================
+   NEWS CARD
+   ============================================= */
+.news-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: var(--transition);
+  animation: cardAppear 0.5s ease both;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+@keyframes cardAppear {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.news-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(187,0,0,0.45);
+  box-shadow: 0 16px 48px rgba(0,0,0,0.6), 0 0 30px rgba(187,0,0,0.12);
+}
+.card-image-wrap {
+  position: relative;
+  height: 190px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.card-image {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+.news-card:hover .card-image { transform: scale(1.05); }
+.card-img-placeholder {
+  width: 100%; height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  background: linear-gradient(135deg, rgba(187,0,0,0.1), rgba(0,102,0,0.1));
+  color: rgba(255,255,255,0.15);
+}
+.card-region-tag {
+  position: absolute;
+  bottom: 12px; left: 12px;
+  background: rgba(0,0,0,0.8);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(0,102,0,0.4);
+  color: var(--green-bright);
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.verified-badge {
+  position: absolute;
+  top: 12px; right: 12px;
+  background: rgba(0,102,0,0.9);
+  color: var(--white);
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 4px;
+  display: flex; align-items: center; gap: 4px;
+  box-shadow: var(--glow-green);
+}
+.card-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.card-reporter {
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+.card-time {
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+.card-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--white);
+  margin-bottom: 10px;
+  letter-spacing: -0.01em;
+}
+.card-desc {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 16px;
+  flex: 1;
+}
+.card-comments-preview {
+  border-top: 1px solid rgba(255,255,255,0.05);
+  padding-top: 12px;
+  margin-bottom: 14px;
+}
+.comment-preview-item {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+  padding: 4px 0;
+  font-style: italic;
+}
+.comment-preview-item strong { color: var(--text-secondary); font-style: normal; }
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: var(--text-muted);
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: var(--transition);
+  min-height: 36px;
+}
+.action-btn:hover { background: rgba(255,255,255,0.08); color: var(--text-primary); }
+.action-btn.liked { color: var(--red); border-color: rgba(187,0,0,0.3); }
+.action-btn.confirmed { color: var(--green-bright); border-color: rgba(0,102,0,0.3); }
+.read-btn {
+  margin-left: auto;
+  background: linear-gradient(135deg, rgba(187,0,0,0.2), rgba(187,0,0,0.1));
+  border: 1px solid rgba(187,0,0,0.3);
+  color: var(--red-bright);
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: var(--transition);
+  min-height: 36px;
+}
+.read-btn:hover {
+  background: rgba(187,0,0,0.3);
+  color: var(--white);
+  box-shadow: 0 0 12px rgba(187,0,0,0.3);
+}
+.share-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 1rem;
+  padding: 7px;
+  transition: var(--transition);
+  min-height: 36px;
+  display: flex; align-items: center;
+}
+.share-btn:hover { color: var(--white); transform: scale(1.2); }
+.delete-btn {
+  display: none;
+  background: rgba(187,0,0,0.15);
+  border: 1px solid rgba(187,0,0,0.3);
+  color: var(--red);
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: var(--transition);
+  min-height: 36px;
+}
+.delete-btn:hover { background: rgba(187,0,0,0.3); color: var(--white); }
+body.mod-view .delete-btn { display: flex; align-items: center; gap: 4px; }
+
+/* =============================================
+   EMPTY STATE
+   ============================================= */
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+}
+.empty-state-icon { font-size: 3rem; margin-bottom: 16px; }
+.empty-state-text { font-size: 1rem; margin-bottom: 8px; color: var(--text-secondary); }
+.empty-state-sub { font-family: 'Verdana', sans-serif; font-size: 0.8rem; }
+
+/* =============================================
+   SUBMIT FORM SECTION
+   ============================================= */
+#submit-section {
+  background: rgba(5,5,5,0.8);
+  border-top: 1px solid rgba(187,0,0,0.12);
+  border-bottom: 1px solid rgba(187,0,0,0.12);
+  padding: 60px 32px;
+}
+.submit-inner {
+  max-width: 700px;
+  margin: 0 auto;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.form-group.full { grid-column: 1 / -1; }
+.form-label {
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.form-input, .form-textarea, .form-select {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: 'Georgia', serif;
+  font-size: 0.92rem;
+  padding: 12px 16px;
+  transition: var(--transition);
+  outline: none;
+  width: 100%;
+  -webkit-appearance: none;
+}
+.form-input:focus, .form-textarea:focus, .form-select:focus {
+  border-color: var(--red);
+  background: rgba(187,0,0,0.05);
+  box-shadow: 0 0 0 3px rgba(187,0,0,0.1);
+}
+.form-textarea { min-height: 110px; resize: vertical; }
+.form-select { cursor: pointer; }
+.form-select option { background: #1a0a0a; color: var(--text-primary); }
+.form-error {
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.72rem;
+  color: #ff6666;
+  letter-spacing: 0.03em;
+  min-height: 16px;
+}
+.image-upload-wrap {
+  border: 2px dashed rgba(255,255,255,0.12);
+  border-radius: var(--radius-sm);
+  padding: 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+}
+.image-upload-wrap:hover { border-color: rgba(187,0,0,0.4); background: rgba(187,0,0,0.04); }
+.image-upload-wrap input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.upload-icon { font-size: 2rem; margin-bottom: 8px; }
+.upload-text { font-family: 'Verdana', sans-serif; font-size: 0.8rem; color: var(--text-muted); }
+#image-preview {
+  max-width: 100%;
+  max-height: 160px;
+  border-radius: var(--radius-sm);
+  margin-top: 12px;
+  display: none;
+  object-fit: cover;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.submit-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 16px;
+  background: linear-gradient(135deg, var(--red), var(--red-dark));
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--white);
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: var(--transition);
+  box-shadow: 0 4px 20px rgba(187,0,0,0.3);
+}
+.submit-btn:hover {
+  box-shadow: 0 8px 32px rgba(187,0,0,0.5);
+  transform: translateY(-1px);
+}
+.submit-btn:active { transform: translateY(0); }
+
+/* =============================================
+   MULTIMEDIA SECTION
+   ============================================= */
+#multimedia-section { padding-top: 60px; }
+.media-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.media-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: var(--transition);
+}
+.media-card:hover { border-color: rgba(187,0,0,0.4); }
+.media-card-header {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.media-card-header-icon { font-size: 1.1rem; }
+.media-card-header-title {
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-secondary);
+}
+.media-card-body { padding: 20px; }
+.video-embed-wrap {
+  position: relative;
+  padding-top: 56.25%;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: #000;
+}
+.video-embed-wrap iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  border: none;
+}
+.audio-player {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+}
+audio { width: 100%; margin-bottom: 12px; filter: hue-rotate(200deg); }
+.audio-transcription {
+  background: rgba(0,102,0,0.08);
+  border-left: 3px solid var(--green);
+  padding: 10px 14px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  font-style: italic;
+  line-height: 1.5;
+}
+.audio-transcription strong {
+  color: var(--green-bright);
+  font-style: normal;
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* =============================================
+   HOW IT WORKS SECTION
+   ============================================= */
+#how-section {
+  background: linear-gradient(180deg, transparent, rgba(187,0,0,0.03), transparent);
+}
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.step-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.step-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(187,0,0,0.03), transparent);
+  opacity: 0;
+  transition: var(--transition);
+}
+.step-card:hover::before { opacity: 1; }
+.step-card:hover { border-color: rgba(187,0,0,0.35); transform: translateY(-4px); }
+.step-num {
+  font-size: 3rem;
+  font-weight: 900;
+  color: rgba(187,0,0,0.15);
+  letter-spacing: -0.05em;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+.step-icon { font-size: 1.8rem; margin-bottom: 12px; }
+.step-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 8px;
+}
+.step-desc {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* =============================================
+   FOOTER
+   ============================================= */
+footer {
+  background: rgba(0,0,0,0.9);
+  border-top: 1px solid rgba(187,0,0,0.15);
+  padding: 40px 32px;
+  text-align: center;
+}
+.footer-logo {
+  font-size: 1.5rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--red-bright), var(--white), var(--green-bright));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 16px;
+}
+.footer-tagline {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-bottom: 24px;
+}
+.footer-links {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.footer-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: var(--transition);
+}
+.footer-links a:hover { color: var(--red); }
+.footer-copy {
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+.footer-flag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin-bottom: 16px;
+}
+.flag-stripe { height: 10px; width: 60px; }
+.flag-stripe.black { background: #000; border: 1px solid rgba(255,255,255,0.1); }
+.flag-stripe.red { background: var(--red); }
+.flag-stripe.green { background: var(--green); }
+
+/* =============================================
+   MODALS
+   ============================================= */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(6px);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: #0d0d0d;
+  border: 1px solid rgba(187,0,0,0.3);
+  border-radius: var(--radius);
+  width: 100%;
+  max-width: 680px;
+  max-height: 90vh;
+  overflow-y: auto;
+  transform: translateY(20px) scale(0.97);
+  transition: transform 0.3s ease;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.8), 0 0 60px rgba(187,0,0,0.1);
+}
+.modal-overlay.open .modal { transform: translateY(0) scale(1); }
+.modal-header {
+  padding: 24px 28px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.modal-title { font-size: 1.3rem; font-weight: 700; color: var(--white); line-height: 1.3; }
+.modal-close {
+  background: rgba(255,255,255,0.06);
+  border: none;
+  color: var(--text-muted);
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  transition: var(--transition);
+  display: flex; align-items: center; justify-content: center;
+}
+.modal-close:hover { background: rgba(187,0,0,0.2); color: var(--white); }
+.modal-body { padding: 20px 28px 28px; }
+.modal-image {
+  width: 100%;
+  max-height: 280px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  margin-bottom: 20px;
+}
+.modal-meta {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.modal-meta-item {
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.modal-desc {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  line-height: 1.8;
+  margin-bottom: 24px;
+}
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+/* Comments section in modal */
+.comments-section {
+  margin-top: 24px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  padding-top: 20px;
+}
+.comments-title {
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+}
+.comment-item {
+  background: rgba(255,255,255,0.03);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+.comment-author {
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.72rem;
+  color: var(--green-bright);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.comment-text { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; }
+.comment-form { margin-top: 16px; }
+.comment-form input, .comment-form textarea {
+  width: 100%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: 'Georgia', serif;
+  font-size: 0.88rem;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  outline: none;
+  transition: var(--transition);
+}
+.comment-form input:focus, .comment-form textarea:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(0,102,0,0.1);
+}
+.comment-form textarea { min-height: 70px; resize: vertical; }
+.comment-submit {
+  background: rgba(0,102,0,0.2);
+  border: 1px solid rgba(0,102,0,0.4);
+  color: var(--green-bright);
+  padding: 10px 20px;
+  border-radius: var(--radius-sm);
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+  letter-spacing: 0.06em;
+}
+.comment-submit:hover { background: rgba(0,102,0,0.35); box-shadow: 0 0 12px rgba(0,102,0,0.3); }
+
+/* Info modal */
+#info-modal .modal { max-width: 560px; }
+.info-section { margin-bottom: 20px; }
+.info-section-title {
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--red);
+  margin-bottom: 8px;
+}
+.info-section-text { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.7; }
+.info-contact {
+  background: rgba(0,102,0,0.08);
+  border: 1px solid rgba(0,102,0,0.2);
+  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.82rem;
+  color: var(--green-bright);
+  margin-top: 20px;
+}
+
+/* =============================================
+   TOAST
+   ============================================= */
+#toast-container {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
+}
+.toast {
+  background: rgba(10,10,10,0.95);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: var(--text-primary);
+  padding: 12px 24px;
+  border-radius: 50px;
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  animation: toastIn 0.3s ease both;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+.toast.success { border-color: rgba(0,102,0,0.5); color: #88ff88; }
+.toast.error { border-color: rgba(187,0,0,0.5); color: #ff8888; }
+.toast.info { border-color: rgba(255,255,255,0.2); }
+.toast.fade-out { animation: toastOut 0.3s ease forwards; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(20px) scale(0.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes toastOut { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-10px); } }
+
+/* =============================================
+   ONLINE/OFFLINE
+   ============================================= */
+#offline-banner {
+  position: fixed;
+  bottom: 70px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: rgba(20,0,0,0.95);
+  border: 1px solid rgba(187,0,0,0.4);
+  color: var(--text-primary);
+  padding: 10px 22px;
+  border-radius: 50px;
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.78rem;
+  z-index: 3001;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: var(--glow-red);
+}
+#offline-banner.visible { transform: translateX(-50%) translateY(0); }
+
+/* =============================================
+   MOD VIEW INDICATOR
+   ============================================= */
+#mod-indicator {
+  position: fixed;
+  top: 60px; right: 16px;
+  background: rgba(187,0,0,0.15);
+  border: 1px solid rgba(187,0,0,0.4);
+  color: var(--red);
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  z-index: 899;
+  display: none;
+}
+body.mod-view #mod-indicator { display: block; }
+
+/* =============================================
+   SHARE TOOLTIP
+   ============================================= */
+.share-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.9);
+  color: var(--white);
+  font-family: 'Verdana', sans-serif;
+  font-size: 0.72rem;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 100;
+  animation: fadeIn 0.2s ease;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* =============================================
+   RESPONSIVE
+   ============================================= */
+@media (max-width: 768px) {
+  nav { padding: 12px 20px; }
+  .nav-links { display: none; }
+  .nav-links.open {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    top: 100%; left: 0; right: 0;
+    background: rgba(0,0,0,0.95);
+    padding: 16px;
+    border-bottom: 1px solid rgba(187,0,0,0.2);
+  }
+  .hamburger { display: flex; }
+  section { padding: 40px 20px; }
+  #submit-section { padding: 40px 20px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-group.full { grid-column: 1; }
+  .media-grid { grid-template-columns: 1fr; }
+  .steps-grid { grid-template-columns: 1fr; }
+  #news-grid { grid-template-columns: 1fr; }
+  .hero-stats { gap: 24px; }
+  .modal { border-radius: var(--radius) var(--radius) 0 0; align-self: flex-end; }
+  .modal-overlay { align-items: flex-end; padding: 0; }
+  #cursor-glow, #cursor-dot { display: none; }
+  body { cursor: auto; }
+  .hero-cta-group { flex-direction: column; align-items: center; }
+  #trending-section, #filter-section { padding-left: 20px; padding-right: 20px; }
+  #region-filters { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 8px; }
+}
+
+@media (max-width: 480px) {
+  .hero-stats { flex-wrap: wrap; gap: 20px; }
+  .hero-stat { flex: 1; min-width: 80px; }
+  .card-actions { gap: 6px; }
+  .action-btn { padding: 6px 8px; font-size: 0.68rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div id="cursor-glow"></div>
+<div id="cursor-dot"></div>
+
+<!-- Scroll Progress -->
+<div id="scroll-progress"></div>
+
+<!-- Mod View Indicator -->
+<div id="mod-indicator">🛡 Mod View Active</div>
+
+<!-- ==================== NAVIGATION ==================== -->
+<nav id="navbar">
+  <div class="nav-logo">Talk To Me</div>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="#feed-section">Feed</a></li>
+    <li><a href="#submit-section">Submit</a></li>
+    <li><a href="#multimedia-section">Media</a></li>
+    <li><a href="#how-section">About</a></li>
+  </ul>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <button class="nav-info-btn" id="info-btn" title="How it works">ⓘ</button>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ==================== BREAKING NEWS ==================== -->
+<div id="breaking-banner">
+  <div class="breaking-label">
+    <span class="breaking-pulse"></span>
+    Breaking
+  </div>
+  <div class="breaking-ticker">
+    <span class="breaking-text" id="breaking-text">Loading latest story...</span>
+  </div>
+</div>
+
+<!-- ==================== HERO ==================== -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      Kenya's Citizen Journalism Network
+    </div>
+    <h1 class="hero-title">
+      <span class="hero-title-main">Talk To</span>
+      <span class="hero-title-accent">Me</span>
+    </h1>
+    <p class="hero-tagline">
+      <em>Voices from Every Corner of Kenya</em><br>
+      Real stories, real people, real change.
+    </p>
+    <div class="hero-cta-group">
+      <a href="#submit-section" class="btn-primary">📢 Share Your Story</a>
+      <a href="#feed-section" class="btn-secondary">📰 Read the Feed</a>
+    </div>
+    <p class="hero-shortcut">Press <span class="kbd">Ctrl</span> + <span class="kbd">N</span> to share a story</p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="hero-stat-num" id="stat-stories">0</span>
+        <span class="hero-stat-label">Stories</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num" id="stat-regions">5</span>
+        <span class="hero-stat-label">Regions</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">24/7</span>
+        <span class="hero-stat-label">Live</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TRENDING ==================== -->
+<div id="trending-section">
+  <div class="trending-label">🔥 Trending Now</div>
+  <div id="trending-chips"></div>
+</div>
+
+<!-- ==================== FILTERS ==================== -->
+<div id="filter-section">
+  <div id="region-filters">
+    <span class="region-label">Region:</span>
+    <button class="filter-btn active" data-region="all">🗺 All Regions</button>
+    <button class="filter-btn" data-region="Western">Western</button>
+    <button class="filter-btn" data-region="Rift Valley">Rift Valley</button>
+    <button class="filter-btn" data-region="Coast">Coast</button>
+    <button class="filter-btn" data-region="Nairobi">Nairobi</button>
+    <button class="filter-btn" data-region="Other">Other</button>
+  </div>
+</div>
+
+<!-- ==================== NEWS FEED ==================== -->
+<section id="feed-section">
+  <div class="section-header">
+    <h2 class="section-title">Community Feed</h2>
+    <div class="section-line"></div>
+    <span class="section-count" id="feed-count">Loading...</span>
+  </div>
+  <div id="news-grid">
+    <!-- Skeleton loaders -->
+    <div class="skeleton-card">
+      <div class="skeleton-img"></div>
+      <div class="skeleton-body">
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line medium"></div>
+        <div class="skeleton-line short"></div>
+      </div>
+    </div>
+    <div class="skeleton-card">
+      <div class="skeleton-img"></div>
+      <div class="skeleton-body">
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line medium"></div>
+        <div class="skeleton-line short"></div>
+      </div>
+    </div>
+    <div class="skeleton-card">
+      <div class="skeleton-img"></div>
+      <div class="skeleton-body">
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line medium"></div>
+        <div class="skeleton-line short"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SUBMIT FORM ==================== -->
+<div id="submit-section">
+  <div class="submit-inner">
+    <div class="section-header" style="max-width:100%;">
+      <h2 class="section-title">Share Your Story</h2>
+      <div class="section-line"></div>
+    </div>
+    <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:28px;font-style:italic;">
+      Your community needs your voice. Report what matters, from wherever you are.
+    </p>
+    <div class="form-grid" id="story-form">
+      <div class="form-group full">
+        <label class="form-label" for="input-title">Story Title *</label>
+        <input class="form-input" id="input-title" type="text" placeholder="What happened? Be specific..." maxlength="120">
+        <div class="form-error" id="err-title"></div>
+      </div>
+      <div class="form-group full">
+        <label class="form-label" for="input-desc">Full Story *</label>
+        <textarea class="form-textarea" id="input-desc" placeholder="Tell us what you witnessed. Include who, what, where, when, and why it matters..."></textarea>
+        <div class="form-error" id="err-desc"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="input-name">Your Name</label>
+        <input class="form-input" id="input-name" type="text" placeholder="Optional – or stay anonymous">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="input-region">Region *</label>
+        <select class="form-select" id="input-region">
+          <option value="">Select region...</option>
+          <option value="Western">Western</option>
+          <option value="Rift Valley">Rift Valley</option>
+          <option value="Coast">Coast</option>
+          <option value="Nairobi">Nairobi</option>
+          <option value="Other">Other</option>
+        </select>
+        <div class="form-error" id="err-region"></div>
+      </div>
+      <div class="form-group full">
+        <label class="form-label">Photo (optional)</label>
+        <div class="image-upload-wrap" id="upload-wrap">
+          <input type="file" id="input-image" accept="image/*">
+          <div class="upload-icon">📷</div>
+          <div class="upload-text">Click or drag an image here</div>
+        </div>
+        <img id="image-preview" alt="Preview">
+      </div>
+      <div class="form-group full">
+        <button class="submit-btn" id="submit-btn">📤 Submit Story</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MULTIMEDIA ==================== -->
+<section id="multimedia-section">
+  <div class="section-header">
+    <h2 class="section-title">Media & Audio</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="media-grid">
+    <div class="media-card">
+      <div class="media-card-header">
+        <span class="media-card-header-icon">🎬</span>
+        <span class="media-card-header-title">Featured Video Report</span>
+      </div>
+      <div class="media-card-body">
+        <div class="video-embed-wrap">
+          <iframe src="https://www.youtube.com/embed/2JrFcpN6bHc?rel=0&modestbranding=1"
+            title="Kenya Community Report"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen loading="lazy">
+          </iframe>
+        </div>
+        <p style="margin-top:12px;font-size:0.82rem;color:var(--text-muted);font-style:italic;">
+          Community voices shaping Kenya's story from the ground up.
+        </p>
+      </div>
+    </div>
+    <div class="media-card">
+      <div class="media-card-header">
+        <span class="media-card-header-icon">📻</span>
+        <span class="media-card-header-title">Community Radio Clip</span>
+      </div>
+      <div class="media-card-body">
+        <div class="audio-player">
+          <audio controls preload="none">
+            <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+            Your browser does not support audio playback.
+          </audio>
+          <div class="audio-transcription">
+            <strong>📝 Live Transcription</strong>
+            "Resident reports water shortage in Lodwar entering its third week — local leaders call for emergency response from county government. Community members urge national attention..."
+          </div>
+        </div>
+        <p style="margin-top:14px;font-size:0.82rem;color:var(--text-muted);font-style:italic;">
+          In partnership with community radio stations across Kenya.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== HOW IT WORKS ==================== -->
+<section id="how-section">
+  <div class="section-header">
+    <h2 class="section-title">How It Works</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-icon">📱</div>
+      <div class="step-title">Witness & Report</div>
+      <div class="step-desc">You see it, you report it. Fill out a simple form with your story, location, and optional photo. No press credentials needed — just a community conscience.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-icon">✅</div>
+      <div class="step-title">Community Verifies</div>
+      <div class="step-desc">Other citizens confirm reports they can vouch for. When 5 or more people verify a story, it earns our community verification badge — building trust organically.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-icon">📡</div>
+      <div class="step-title">Radio Amplifies</div>
+      <div class="step-desc">Verified stories are shared with our partner radio stations and broadcast networks across Kenya, turning local voices into national conversations.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== FOOTER ==================== -->
+<footer>
+  <div class="footer-flag">
+    <div class="flag-stripe black"></div>
+    <div class="flag-stripe red"></div>
+    <div class="flag-stripe green"></div>
+  </div>
+  <div class="footer-logo">Talk To Me</div>
+  <div class="footer-tagline">"Voices from Every Corner of Kenya"</div>
+  <div class="footer-links">
+    <a href="#">About</a>
+    <a href="#">Moderation Policy</a>
+    <a href="mailto:citizens@talktome.ke">Contact</a>
+    <a href="#">Partner Stations</a>
+    <a href="#">Privacy</a>
+  </div>
+  <div class="footer-copy">© 2024 Talk To Me Kenya · citizens@talktome.ke · All citizen journalism, all the time</div>
+</footer>
+
+<!-- ==================== STORY MODAL ==================== -->
+<div class="modal-overlay" id="story-modal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title"></h2>
+      <button class="modal-close" id="modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <img class="modal-image" id="modal-image" alt="Story image" style="display:none;">
+      <div class="modal-meta" id="modal-meta"></div>
+      <p class="modal-desc" id="modal-desc"></p>
+      <div class="modal-actions" id="modal-actions"></div>
+      <div class="comments-section" id="modal-comments"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== INFO MODAL ==================== -->
+<div class="modal-overlay" id="info-modal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">About Talk To Me</h2>
+      <button class="modal-close" id="info-modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="info-section">
+        <div class="info-section-title">📢 How to Report News</div>
+        <div class="info-section-text">Any Kenyan citizen can submit a story using our simple form. Share what you witness in your community — local water crises, road accidents, market closures, development projects, cultural events, and more. No journalism training required.</div>
+      </div>
+      <div class="info-section">
+        <div class="info-section-title">✅ Community Verification</div>
+        <div class="info-section-text">Stories gain credibility through peer verification. When 5 or more community members confirm a report as accurate, it receives our Verified badge. This decentralized trust system keeps misinformation in check without central censorship.</div>
+      </div>
+      <div class="info-section">
+        <div class="info-section-title">📻 Radio Partnership</div>
+        <div class="info-section-text">Talk To Me works with community radio stations across Kenya to broadcast verified stories. Local voices become regional conversations, and regional conversations become national news. We bridge the digital divide through audio.</div>
+      </div>
+      <div class="info-section">
+        <div class="info-section-title">🛡 Moderation Guidelines</div>
+        <div class="info-section-text">We do not permit hate speech, incitement to violence, or unverified accusations against individuals. All stories are reviewed by our community moderators. Repeated violations result in submission restrictions.</div>
+      </div>
+      <div class="info-contact">
+        📧 citizens@talktome.ke &nbsp;|&nbsp; 🌐 talktome.ke &nbsp;|&nbsp; 📞 +254 700 000 000
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TOASTS ==================== -->
+<div id="toast-container"></div>
+
+<!-- ==================== OFFLINE BANNER ==================== -->
+<div id="offline-banner">📵 You're offline. Stories will sync when connection returns.</div>
+
+<!-- =============================================
+   JAVASCRIPT
+   ============================================= -->
+<script>
+/* =============================================
+   STATE & SEED DATA
+   ============================================= */
+const SEED_STORIES = [
+  {
+    id: 'seed-001',
+    title: 'Flooding Cuts Off Kisumu-Kakamega Highway for Third Day',
+    description: 'Heavy rains have caused severe flooding along the Kisumu-Kakamega highway, leaving hundreds of travelers stranded. The floods began on Monday after a torrential downpour that lasted over 12 hours. Residents of Lurambi and Shinyalu sub-counties report crop damage worth millions of shillings. Local government officials have called for emergency road repairs but say funds are inadequate.',
+    region: 'Western',
+    reporter: 'Akinyi Wanjiku',
+    timestamp: Date.now() - 1000 * 60 * 47,
+    image: null,
+    likes: 24,
+    confirmations: 7,
+    comments: [
+      { author: 'Otieno M.', text: 'I was stuck there yesterday for 4 hours. The situation is bad.' },
+      { author: 'Nafula K.', text: 'My sister lives near there. Please government, act fast!' }
+    ]
+  },
+  {
+    id: 'seed-002',
+    title: 'Nakuru County Launches Solar Irrigation Project for Smallholder Farmers',
+    description: 'Nakuru County has launched an ambitious solar-powered irrigation pilot program benefiting over 200 smallholder farmers in Subukia ward. The project, funded through a climate resilience grant, provides underground water pumping systems powered entirely by photovoltaic panels. Farmers who previously depended on unreliable rainfall say the project has transformed their yields. Tomato and potato production has reportedly tripled in the first season.',
+    region: 'Rift Valley',
+    reporter: 'Chelimo Rono',
+    timestamp: Date.now() - 1000 * 60 * 60 * 3,
+    image: null,
+    likes: 41,
+    confirmations: 6,
+    comments: [
+      { author: 'Kibet S.', text: 'Finally some good news from Nakuru! This is exactly what we need.' }
+    ]
+  },
+  {
+    id: 'seed-003',
+    title: 'Mombasa Fishermen Report Drastic Decline in Daily Catch',
+    description: 'Traditional fishermen operating off Likoni Creek in Mombasa have raised alarm over a significant decline in their daily catch, which they say has dropped by nearly 60% compared to last year. Elders in the fishing community blame illegal trawling by commercial vessels operating close to the protected coastal zone. The Kenya Maritime Authority says it is investigating. Families dependent on fishing are being pushed into poverty.',
+    region: 'Coast',
+    reporter: 'Citizen Journalist',
+    timestamp: Date.now() - 1000 * 60 * 60 * 9,
+    image: null,
+    likes: 19,
+    confirmations: 3,
+    comments: []
+  },
+  {
+    id: 'seed-004',
+    title: 'Nairobi Eastlands Youth Build Free Computer Lab from Recycled Parts',
+    description: 'A group of young engineers and entrepreneurs from Mathare have constructed a fully functional computer lab using recycled and donated hardware. The lab, named "Barabara Tech Hub," now serves over 80 students weekly. Operating without any government funding, the initiative relies on volunteer instructors and community donations. The founders say their next goal is connecting the hub to fiber internet through partnership with a local ISP.',
+    region: 'Nairobi',
+    reporter: 'Kevin Omondi',
+    timestamp: Date.now() - 1000 * 60 * 60 * 26,
+    image: null,
+    likes: 89,
+    confirmations: 12,
+    comments: [
+      { author: 'Amina H.', text: 'This is the most inspiring thing I have read this week!' },
+      { author: 'Muthoni W.', text: 'I want to volunteer. How do I reach them?' }
+    ]
+  },
+  {
+    id: 'seed-005',
+    title: 'Turkana Communities Demand Action as Water Kiosks Run Dry',
+    description: 'Residents of Lodwar town in Turkana County are experiencing an acute water crisis after the three main municipal water kiosks serving the residential areas of Kainuk and Kalokol ran dry. The shortage, entering its third week, is forcing women and children to walk up to 8 kilometers daily to fetch water from unprotected boreholes. Community leaders have called for an emergency declaration and direct intervention from WASREB.',
+    region: 'Other',
+    reporter: 'Epem Nakiru',
+    timestamp: Date.now() - 1000 * 60 * 60 * 5,
+    image: null,
+    likes: 56,
+    confirmations: 4,
+    comments: [
+      { author: 'Dr. Lokwawi', text: 'The health risk is severe. Waterborne diseases will spike soon.' }
+    ]
+  }
+];
+
+/* =============================================
+   DATA MANAGEMENT
+   ============================================= */
+const MAX_POSTS = 20;
+const STORAGE_KEY = 'ttm_posts';
+const LIKES_KEY = 'ttm_session_likes';
+const CONFIRMS_KEY = 'ttm_session_confirms';
+const OFFLINE_QUEUE_KEY = 'ttm_offline_queue';
+
+let allPosts = [];
+let currentFilter = 'all';
+let activeTrend = null;
+let sessionLikes = JSON.parse(sessionStorage.getItem(LIKES_KEY) || '[]');
+let sessionConfirms = JSON.parse(sessionStorage.getItem(CONFIRMS_KEY) || '[]');
+let currentModalId = null;
+let modViewActive = false;
+
+function loadPosts() {
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (stored) {
+    allPosts = JSON.parse(stored);
+  } else {
+    allPosts = SEED_STORIES;
+    savePosts();
+  }
+}
+
+function savePosts() {
+  if (allPosts.length > MAX_POSTS) {
+    allPosts = allPosts.slice(allPosts.length - MAX_POSTS);
+  }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(allPosts));
+}
+
+function getPostById(id) {
+  return allPosts.find(p => p.id === id);
+}
+
+function generateId() {
+  return 'post-' + Date.now() + '-' + Math.random().toString(36).slice(2,7);
+}
+
+/* =============================================
+   RELATIVE TIME
+   ============================================= */
+function relativeTime(ts) {
+  const diff = Date.now() - ts;
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return 'Just now';
+  if (mins < 60) return `${mins} min${mins > 1 ? 's' : ''} ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs} hour${hrs > 1 ? 's' : ''} ago`;
+  const days = Math.floor(hrs / 24);
+  if (days === 1) return 'Yesterday';
+  if (days < 7) return `${days} days ago`;
+  return new Date(ts).toLocaleDateString('en-KE');
+}
+
+/* =============================================
+   RENDER FUNCTIONS
+   ============================================= */
+function getFilteredPosts() {
+  let posts = [...allPosts].reverse();
+  if (currentFilter !== 'all') {
+    posts = posts.filter(p => p.region === currentFilter);
+  }
+  if (activeTrend) {
+    posts = posts.filter(p =>
+      p.title.toLowerCase().includes(activeTrend.toLowerCase()) ||
+      p.region.toLowerCase().includes(activeTrend.toLowerCase()) ||
+      p.description.toLowerCase().includes(activeTrend.toLowerCase())
+    );
+  }
+  return posts;
+}
+
+function renderFeed() {
+  const grid = document.getElementById('news-grid');
+  const posts = getFilteredPosts();
+  const count = document.getElementById('feed-count');
+  count.textContent = `${posts.length} stor${posts.length !== 1 ? 'ies' : 'y'}`;
+  document.getElementById('stat-stories').textContent = allPosts.length;
+
+  if (posts.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon">📭</div>
+        <div class="empty-state-text">No stories from this region yet.</div>
+        <div class="empty-state-sub">Be the first to report! Use the form below.</div>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = posts.map((p, i) => renderCard(p, i)).join('');
+  attachCardListeners();
+}
+
+function renderCard(p, i) {
+  const isVerified = p.confirmations >= 5;
+  const isLiked = sessionLikes.includes(p.id);
+  const isConfirmed = sessionConfirms.includes(p.id);
+  const desc = p.description.length > 100 ? p.description.slice(0, 100) + '…' : p.description;
+  const recentComments = (p.comments || []).slice(-2);
+
+  const imgHtml = p.image
+    ? `<img class="card-image" src="${p.image}" alt="Story image" loading="lazy">`
+    : `<div class="card-img-placeholder">📰</div>`;
+
+  const commentsHtml = recentComments.length > 0
+    ? `<div class="card-comments-preview">
+        ${recentComments.map(c => `<div class="comment-preview-item"><strong>${escHtml(c.author)}:</strong> ${escHtml(c.text)}</div>`).join('')}
+      </div>` : '';
+
+  return `
+    <div class="news-card" data-id="${p.id}" data-region="${p.region}" style="animation-delay:${i * 0.07}s">
+      <div class="card-image-wrap">
+        ${imgHtml}
+        <div class="card-region-tag">📍 ${p.region}</div>
+        ${isVerified ? `<div class="verified-badge">✓ Verified</div>` : ''}
+      </div>
+      <div class="card-body">
+        <div class="card-meta">
+          <span class="card-reporter">By ${escHtml(p.reporter)}</span>
+          <span class="card-time">${relativeTime(p.timestamp)}</span>
+        </div>
+        <div class="card-title">${escHtml(p.title)}</div>
+        <div class="card-desc">${escHtml(desc)}</div>
+        ${commentsHtml}
+        <div class="card-actions">
+          <button class="action-btn like-btn ${isLiked ? 'liked' : ''}" data-id="${p.id}">
+            ❤️ ${p.likes}
+          </button>
+          <button class="action-btn comment-btn" data-id="${p.id}">
+            💬 ${(p.comments || []).length}
+          </button>
+          <button class="action-btn confirm-btn ${isConfirmed ? 'confirmed' : ''}" data-id="${p.id}">
+            ✓ ${p.confirmations}
+          </button>
+          <button class="read-btn" data-id="${p.id}">Read →</button>
+          <div style="position:relative;margin-left:4px;">
+            <button class="share-btn" data-id="${p.id}" title="Share story">📤</button>
+          </div>
+          <button class="delete-btn" data-id="${p.id}">🗑 Delete</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function escHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* =============================================
+   CARD EVENT LISTENERS
+   ============================================= */
+function attachCardListeners() {
+  document.querySelectorAll('.like-btn').forEach(btn => {
+    btn.addEventListener('click', handleLike);
+  });
+  document.querySelectorAll('.confirm-btn').forEach(btn => {
+    btn.addEventListener('click', handleConfirm);
+  });
+  document.querySelectorAll('.read-btn, .comment-btn').forEach(btn => {
+    btn.addEventListener('click', e => openStoryModal(e.currentTarget.dataset.id));
+  });
+  document.querySelectorAll('.share-btn').forEach(btn => {
+    btn.addEventListener('click', handleShare);
+  });
+  document.querySelectorAll('.delete-btn').forEach(btn => {
+    btn.addEventListener('click', handleDelete);
+  });
+}
+
+function handleLike(e) {
+  const id = e.currentTarget.dataset.id;
+  if (sessionLikes.includes(id)) { showToast('You already liked this story!', 'info'); return; }
+  const post = getPostById(id);
+  if (!post) return;
+  post.likes++;
+  sessionLikes.push(id);
+  sessionStorage.setItem(LIKES_KEY, JSON.stringify(sessionLikes));
+  savePosts();
+  // Play subtle click sound
+  playClick();
+  renderFeed();
+  showToast('❤️ Liked!', 'success');
+}
+
+function handleConfirm(e) {
+  const id = e.currentTarget.dataset.id;
+  if (sessionConfirms.includes(id)) { showToast('You already confirmed this report.', 'info'); return; }
+  const post = getPostById(id);
+  if (!post) return;
+  post.confirmations++;
+  sessionConfirms.push(id);
+  sessionStorage.setItem(CONFIRMS_KEY, JSON.stringify(sessionConfirms));
+  savePosts();
+  renderFeed();
+  if (post.confirmations >= 5) {
+    showToast('🏅 This story is now Community Verified!', 'success');
+  } else {
+    showToast(`✓ Confirmation recorded. ${5 - post.confirmations} more needed for badge.`, 'success');
+  }
+}
+
+function handleShare(e) {
+  const id = e.currentTarget.dataset.id;
+  const fakeUrl = `talktome.ke/story/${id}`;
+  navigator.clipboard.writeText(fakeUrl).catch(() => {});
+  showToast('🔗 Link copied to clipboard!', 'success');
+}
+
+function handleDelete(e) {
+  const id = e.currentTarget.dataset.id;
+  if (!confirm('Remove this story from the feed?')) return;
+  allPosts = allPosts.filter(p => p.id !== id);
+  savePosts();
+  renderFeed();
+  renderTrending();
+  updateBreaking();
+  showToast('🗑 Story removed.', 'info');
+}
+
+/* =============================================
+   STORY MODAL
+   ============================================= */
+function openStoryModal(id) {
+  const post = getPostById(id);
+  if (!post) return;
+  currentModalId = id;
+
+  document.getElementById('modal-title').textContent = post.title;
+
+  const imgEl = document.getElementById('modal-image');
+  if (post.image) { imgEl.src = post.image; imgEl.style.display = 'block'; }
+  else { imgEl.style.display = 'none'; }
+
+  const isVerified = post.confirmations >= 5;
+  document.getElementById('modal-meta').innerHTML = `
+    <span class="modal-meta-item">📍 ${escHtml(post.region)}</span>
+    <span class="modal-meta-item">👤 ${escHtml(post.reporter)}</span>
+    <span class="modal-meta-item">🕐 ${new Date(post.timestamp).toLocaleString('en-KE')}</span>
+    ${isVerified ? `<span class="modal-meta-item" style="color:var(--green-bright);">✓ Community Verified</span>` : ''}
+  `;
+
+  document.getElementById('modal-desc').textContent = post.description;
+
+  const isLiked = sessionLikes.includes(id);
+  const isConfirmed = sessionConfirms.includes(id);
+  document.getElementById('modal-actions').innerHTML = `
+    <button class="action-btn like-btn ${isLiked ? 'liked' : ''}" data-id="${id}">❤️ ${post.likes} Likes</button>
+    <button class="action-btn confirm-btn ${isConfirmed ? 'confirmed' : ''}" data-id="${id}">✓ ${post.confirmations} Confirmations</button>
+    <button class="action-btn share-btn" data-id="${id}">📤 Share</button>
+  `;
+
+  document.getElementById('modal-actions').querySelectorAll('.like-btn').forEach(b => b.addEventListener('click', e => { handleLike(e); refreshModalActions(id); }));
+  document.getElementById('modal-actions').querySelectorAll('.confirm-btn').forEach(b => b.addEventListener('click', e => { handleConfirm(e); refreshModalActions(id); }));
+  document.getElementById('modal-actions').querySelectorAll('.share-btn').forEach(b => b.addEventListener('click', handleShare));
+
+  renderModalComments(post);
+  document.getElementById('story-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function refreshModalActions(id) {
+  const post = getPostById(id);
+  if (!post) return;
+  const isLiked = sessionLikes.includes(id);
+  const isConfirmed = sessionConfirms.includes(id);
+  const actionsEl = document.getElementById('modal-actions');
+  actionsEl.querySelector('.like-btn').textContent = `❤️ ${post.likes} Likes`;
+  actionsEl.querySelector('.like-btn').className = `action-btn like-btn ${isLiked ? 'liked' : ''}`;
+  actionsEl.querySelector('.confirm-btn').textContent = `✓ ${post.confirmations} Confirmations`;
+  actionsEl.querySelector('.confirm-btn').className = `action-btn confirm-btn ${isConfirmed ? 'confirmed' : ''}`;
+}
+
+function renderModalComments(post) {
+  const comments = post.comments || [];
+  const allCountText = comments.length > 2 ? `<div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:10px;">Showing all ${comments.length} comments</div>` : '';
+  const commentItems = comments.map(c => `
+    <div class="comment-item">
+      <div class="comment-author">💬 ${escHtml(c.author)}</div>
+      <div class="comment-text">${escHtml(c.text)}</div>
+    </div>`).join('');
+
+  document.getElementById('modal-comments').innerHTML = `
+    <div class="comments-title">💬 Comments (${comments.length})</div>
+    ${allCountText}
+    ${commentItems}
+    <div class="comment-form">
+      <input type="text" id="comment-name" placeholder="Your name (optional)">
+      <textarea id="comment-text" placeholder="Add your comment..."></textarea>
+      <button class="comment-submit" id="comment-submit-btn">Post Comment</button>
+    </div>`;
+
+  document.getElementById('comment-submit-btn').addEventListener('click', () => {
+    const name = (document.getElementById('comment-name').value.trim() || 'Anonymous');
+    const text = document.getElementById('comment-text').value.trim();
+    if (!text) { showToast('Please write a comment.', 'error'); return; }
+    const p = getPostById(post.id);
+    if (!p.comments) p.comments = [];
+    p.comments.push({ author: name, text });
+    savePosts();
+    renderFeed();
+    renderModalComments(p);
+    showToast('💬 Comment posted!', 'success');
+  });
+}
+
+function closeStoryModal() {
+  document.getElementById('story-modal').classList.remove('open');
+  document.body.style.overflow = '';
+  currentModalId = null;
+}
+
+/* =============================================
+   INFO MODAL
+   ============================================= */
+function openInfoModal() {
+  document.getElementById('info-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeInfoModal() {
+  document.getElementById('info-modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+/* =============================================
+   FORM SUBMISSION
+   ============================================= */
+let pendingImageBase64 = null;
+
+document.getElementById('input-image').addEventListener('change', function() {
+  const file = this.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    pendingImageBase64 = e.target.result;
+    const preview = document.getElementById('image-preview');
+    preview.src = pendingImageBase64;
+    preview.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('submit-btn').addEventListener('click', handleSubmit);
+
+function handleSubmit() {
+  const title = document.getElementById('input-title').value.trim();
+  const desc = document.getElementById('input-desc').value.trim();
+  const name = document.getElementById('input-name').value.trim() || 'Citizen Journalist';
+  const region = document.getElementById('input-region').value;
+
+  let valid = true;
+  const setErr = (id, msg) => { document.getElementById(id).textContent = msg; if (msg) valid = false; };
+
+  setErr('err-title', title.length < 5 ? 'Title must be at least 5 characters.' : '');
+  setErr('err-desc', desc.length < 20 ? 'Story must be at least 20 characters.' : '');
+  setErr('err-region', !region ? 'Please select a region.' : '');
+
+  if (!valid) return;
+
+  if (!navigator.onLine) {
+    const queue = JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]');
+    queue.push({ title, description: desc, reporter: name, region, image: pendingImageBase64, timestamp: Date.now(), id: generateId(), likes: 0, confirmations: 0, comments: [] });
+    localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(queue));
+    showToast('📥 Story saved offline. Will publish when you reconnect.', 'info');
+    resetForm();
+    return;
+  }
+
+  const newPost = {
+    id: generateId(),
+    title, description: desc, reporter: name, region,
+    image: pendingImageBase64,
+    timestamp: Date.now(),
+    likes: 0, confirmations: 0, comments: []
+  };
+
+  allPosts.push(newPost);
+  savePosts();
+  resetForm();
+  renderFeed();
+  renderTrending();
+  updateBreaking();
+  showToast('📤 Story submitted! Awaiting community verification.', 'success');
+  document.getElementById('feed-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+function resetForm() {
+  document.getElementById('input-title').value = '';
+  document.getElementById('input-desc').value = '';
+  document.getElementById('input-name').value = '';
+  document.getElementById('input-region').value = '';
+  document.getElementById('image-preview').style.display = 'none';
+  document.getElementById('image-preview').src = '';
+  document.getElementById('input-image').value = '';
+  pendingImageBase64 = null;
+  ['err-title','err-desc','err-region'].forEach(id => document.getElementById(id).textContent = '');
+}
+
+/* =============================================
+   FILTERS & TRENDING
+   ============================================= */
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    currentFilter = this.dataset.region;
+    activeTrend = null;
+    document.querySelectorAll('.trend-chip').forEach(c => c.classList.remove('active'));
+    renderFeed();
+  });
+});
+
+function renderTrending() {
+  const recent = [...allPosts].reverse().slice(0, 10);
+  const words = {};
+  const regions = {};
+  recent.forEach(p => {
+    // Count region
+    regions[p.region] = (regions[p.region] || 0) + 1;
+    // Extract keywords
+    const stopWords = new Set(['the','a','an','and','or','but','in','on','at','to','for','of','with','by','from','is','was','are','were','has','have','had','be','been','that','this','it','its','as','at','be','this','will','not','we','he','she','they','our','us']);
+    p.title.toLowerCase().split(/\s+/).forEach(w => {
+      const clean = w.replace(/[^a-z]/g,'');
+      if (clean.length > 4 && !stopWords.has(clean)) {
+        words[clean] = (words[clean] || 0) + 1;
+      }
+    });
+  });
+
+  const allTerms = Object.entries(words).sort((a,b) => b[1]-a[1]).slice(0,3).map(([w,c]) => ({ label: w.charAt(0).toUpperCase()+w.slice(1), count: c }));
+  Object.entries(regions).sort((a,b)=>b[1]-a[1]).slice(0,2).forEach(([r,c]) => {
+    if (!allTerms.find(t => t.label === r)) allTerms.push({ label: r, count: c });
+  });
+  const top = allTerms.slice(0,5);
+
+  const container = document.getElementById('trending-chips');
+  container.innerHTML = top.map(t => `
+    <button class="trend-chip ${activeTrend === t.label ? 'active' : ''}" data-term="${t.label}">
+      ${t.label}
+      <span class="chip-num">${t.count}</span>
+    </button>`).join('');
+
+  container.querySelectorAll('.trend-chip').forEach(chip => {
+    chip.addEventListener('click', function() {
+      const term = this.dataset.term;
+      if (activeTrend === term) {
+        activeTrend = null;
+        this.classList.remove('active');
+      } else {
+        activeTrend = term;
+        document.querySelectorAll('.trend-chip').forEach(c => c.classList.remove('active'));
+        this.classList.add('active');
+        currentFilter = 'all';
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        document.querySelector('.filter-btn[data-region="all"]').classList.add('active');
+      }
+      renderFeed();
+    });
+  });
+}
+
+/* =============================================
+   BREAKING NEWS
+   ============================================= */
+function updateBreaking() {
+  const posts = [...allPosts].reverse();
+  if (posts.length === 0) return;
+  const latest = posts[0];
+  const el = document.getElementById('breaking-text');
+  el.textContent = `🔴 Latest from ${latest.region}: "${latest.title}" — Reported by ${latest.reporter} · ${relativeTime(latest.timestamp)}`;
+  // Reset animation
+  el.style.animation = 'none';
+  el.offsetHeight;
+  el.style.animation = '';
+}
+
+/* =============================================
+   TOAST SYSTEM
+   ============================================= */
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add('fade-out');
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+/* =============================================
+   CUSTOM CURSOR
+   ============================================= */
+const cursorGlow = document.getElementById('cursor-glow');
+const cursorDot = document.getElementById('cursor-dot');
+let mouseX = 0, mouseY = 0, glowX = 0, glowY = 0;
+
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  cursorDot.style.left = mouseX + 'px';
+  cursorDot.style.top = mouseY + 'px';
+});
+
+function animateCursor() {
+  glowX += (mouseX - glowX) * 0.12;
+  glowY += (mouseY - glowY) * 0.12;
+  cursorGlow.style.left = glowX + 'px';
+  cursorGlow.style.top = glowY + 'px';
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+
+document.addEventListener('mousedown', () => {
+  cursorGlow.style.width = '50px';
+  cursorGlow.style.height = '50px';
+  cursorGlow.style.background = 'radial-gradient(circle, rgba(0,102,0,0.5) 0%, transparent 70%)';
+});
+document.addEventListener('mouseup', () => {
+  cursorGlow.style.width = '28px';
+  cursorGlow.style.height = '28px';
+  cursorGlow.style.background = 'radial-gradient(circle, rgba(187,0,0,0.6) 0%, transparent 70%)';
+});
+
+/* =============================================
+   SCROLL PROGRESS
+   ============================================= */
+window.addEventListener('scroll', () => {
+  const scrollTop = document.documentElement.scrollTop;
+  const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+  const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+  document.getElementById('scroll-progress').style.width = pct + '%';
+});
+
+/* =============================================
+   SCROLL REVEAL
+   ============================================= */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.opacity = '1';
+      e.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.step-card, .media-card').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(30px)';
+  el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+  observer.observe(el);
+});
+
+/* =============================================
+   AUDIO CLICK SOUND (Web Audio)
+   ============================================= */
+function playClick() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(800, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(400, ctx.currentTime + 0.08);
+    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.08);
+  } catch(e) {}
+}
+
+/* =============================================
+   MODAL CLOSE HANDLERS
+   ============================================= */
+document.getElementById('modal-close').addEventListener('click', closeStoryModal);
+document.getElementById('story-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeStoryModal(); });
+
+document.getElementById('info-modal-close').addEventListener('click', closeInfoModal);
+document.getElementById('info-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeInfoModal(); });
+
+document.getElementById('info-btn').addEventListener('click', openInfoModal);
+
+/* =============================================
+   HAMBURGER NAV
+   ============================================= */
+document.getElementById('hamburger').addEventListener('click', () => {
+  document.getElementById('nav-links').classList.toggle('open');
+});
+
+/* =============================================
+   KEYBOARD SHORTCUTS
+   ============================================= */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeStoryModal(); closeInfoModal(); }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+    e.preventDefault();
+    document.getElementById('submit-section').scrollIntoView({ behavior: 'smooth' });
+    setTimeout(() => document.getElementById('input-title').focus(), 500);
+  }
+  if (e.shiftKey && e.key === 'M') {
+    modViewActive = !modViewActive;
+    document.body.classList.toggle('mod-view', modViewActive);
+    showToast(modViewActive ? '🛡 Mod View activated. Use delete buttons carefully.' : '🛡 Mod View deactivated.', 'info');
+  }
+});
+
+/* =============================================
+   ONLINE / OFFLINE
+   ============================================= */
+const offlineBanner = document.getElementById('offline-banner');
+window.addEventListener('offline', () => {
+  offlineBanner.textContent = '📵 You\'re offline. Stories will sync when connection returns.';
+  offlineBanner.style.borderColor = 'rgba(187,0,0,0.4)';
+  offlineBanner.classList.add('visible');
+});
+window.addEventListener('online', () => {
+  offlineBanner.textContent = '✅ Back online! Latest updates loaded.';
+  offlineBanner.style.borderColor = 'rgba(0,102,0,0.4)';
+  offlineBanner.classList.add('visible');
+  // Flush offline queue
+  const queue = JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]');
+  if (queue.length > 0) {
+    queue.forEach(p => allPosts.push(p));
+    savePosts();
+    localStorage.removeItem(OFFLINE_QUEUE_KEY);
+    renderFeed();
+    renderTrending();
+    updateBreaking();
+    showToast(`📤 ${queue.length} offline stor${queue.length > 1 ? 'ies' : 'y'} published!`, 'success');
+  }
+  setTimeout(() => offlineBanner.classList.remove('visible'), 4000);
+});
+
+/* =============================================
+   STATS COUNTER ANIMATION
+   ============================================= */
+function animateCounter(el, target) {
+  let current = 0;
+  const step = Math.ceil(target / 30);
+  const interval = setInterval(() => {
+    current = Math.min(current + step, target);
+    el.textContent = current;
+    if (current >= target) clearInterval(interval);
+  }, 40);
+}
+
+/* =============================================
+   INIT
+   ============================================= */
+function init() {
+  loadPosts();
+  // Simulate skeleton loading
+  setTimeout(() => {
+    renderFeed();
+    renderTrending();
+    updateBreaking();
+    animateCounter(document.getElementById('stat-stories'), allPosts.length);
+  }, 400);
+}
+
+init();
+</script>
+</body>
+</html>
